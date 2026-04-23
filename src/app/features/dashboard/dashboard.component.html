@@ -1,0 +1,177 @@
+<main class="dashboard">
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero__glow hero__glow--purple" aria-hidden="true"></div>
+    <div class="hero__glow hero__glow--teal" aria-hidden="true"></div>
+    <div class="hero__grid-overlay" aria-hidden="true"></div>
+
+    <div class="hero__content">
+      <p class="hero__eyebrow">Your personal cinema</p>
+      <h1 class="hero__title">
+        Never Lose Track<br>
+        <span class="hero__title-accent">of What You Watch</span>
+      </h1>
+      <p class="hero__subtitle">
+        Organize movies, series, and anime in one beautiful place.
+        Rate what you've seen, track progress, and plan what's next.
+      </p>
+      <button class="btn btn--primary" type="button">
+        <span class="btn__icon" aria-hidden="true">+</span>
+        Add New Title
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== BODY ===== -->
+  <div class="dashboard__body">
+
+    <!-- Stats -->
+    <section aria-label="Overview statistics">
+      <div class="stats-grid">
+        @for (stat of stats(); track stat.label) {
+          <article class="stat-card" [style.--accent]="stat.color">
+            <span class="stat-card__icon" aria-hidden="true">{{ stat.icon }}</span>
+            <strong class="stat-card__value">{{ stat.value }}</strong>
+            <span class="stat-card__label">{{ stat.label }}</span>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- Currently Watching -->
+    @if (featuredItem(); as featured) {
+      <section aria-label="Currently watching">
+        <h2 class="section-title">
+          <span class="section-title__pulse" aria-hidden="true"></span>
+          Currently Watching
+        </h2>
+
+        <article class="featured-card" [style.--accent]="featured.accentColor">
+          <div
+            class="featured-card__poster"
+            [style.background]="'linear-gradient(160deg,' + featured.accentColor + '50,' + featured.accentColor + '18)'"
+          >
+            <span class="featured-card__poster-icon" aria-hidden="true">
+              {{ getPosterIcon(featured.type) }}
+            </span>
+          </div>
+
+          <div class="featured-card__body">
+            <div class="featured-card__badges">
+              <span class="badge badge--accent">{{ featured.type }}</span>
+              <span class="badge badge--neutral">{{ featured.genre }}</span>
+              <span class="badge badge--neutral">{{ featured.year }}</span>
+            </div>
+
+            <h3 class="featured-card__title">{{ featured.title }}</h3>
+
+            @if (featured.rating > 0) {
+              <div class="featured-card__rating" [attr.aria-label]="'Rating: ' + featured.rating + ' out of 10'">
+                <span class="rating__star" aria-hidden="true">★</span>
+                <span class="rating__value">{{ featured.rating }}</span>
+                <span class="rating__denom">/10</span>
+              </div>
+            }
+
+            @if (featured.watchedEpisodes && featured.totalEpisodes) {
+              <div class="featured-card__progress">
+                <div class="progress-header">
+                  <span class="progress-header__label">Progress</span>
+                  <span class="progress-header__count">
+                    {{ featured.watchedEpisodes }} / {{ featured.totalEpisodes }} episodes
+                  </span>
+                </div>
+                <div
+                  class="progress-bar"
+                  role="progressbar"
+                  [attr.aria-valuenow]="getProgress(featured)"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-label]="getProgress(featured) + '% complete'"
+                >
+                  <div class="progress-bar__fill" [style.width.%]="getProgress(featured)"></div>
+                </div>
+              </div>
+            }
+
+            @if (featured.note) {
+              <blockquote class="featured-card__note">
+                <span class="note__quotemark" aria-hidden="true">"</span>{{ featured.note }}
+              </blockquote>
+            }
+          </div>
+
+          <span class="status-badge status-badge--watching featured-card__status-badge" aria-label="Status: Watching">
+            Watching
+          </span>
+        </article>
+      </section>
+    }
+
+    <!-- Watchlist -->
+    <section aria-label="My watchlist">
+      <div class="watchlist-header">
+        <h2 class="section-title">
+          My Watchlist
+          <span class="section-title__count" aria-live="polite">{{ filteredItems().length }}</span>
+        </h2>
+
+        <div class="filters" role="group" aria-label="Filter by status">
+          @for (f of filters; track f.value) {
+            <button
+              class="filter-btn"
+              [class.filter-btn--active]="activeFilter() === f.value"
+              (click)="setFilter(f.value)"
+              [attr.aria-pressed]="activeFilter() === f.value"
+              type="button"
+            >
+              {{ f.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="watchlist-grid">
+        @for (item of filteredItems(); track item.id) {
+          <article class="media-card" [style.--accent]="item.accentColor">
+            <div
+              class="media-card__poster"
+              [style.background]="'linear-gradient(160deg,' + item.accentColor + '45,' + item.accentColor + '18)'"
+            >
+              <span class="media-card__emoji" aria-hidden="true">{{ getPosterIcon(item.type) }}</span>
+              <span class="media-card__type-tag">{{ item.type }}</span>
+            </div>
+
+            <div class="media-card__body">
+              <div class="media-card__top-row">
+                <h3 class="media-card__title">{{ item.title }}</h3>
+                @if (item.rating > 0) {
+                  <span class="media-card__rating" aria-label="Rating {{ item.rating }} out of 10">
+                    ★ {{ item.rating }}
+                  </span>
+                }
+              </div>
+
+              <p class="media-card__meta">{{ item.genre }} · {{ item.year }}</p>
+
+              @if (item.status === 'watching' && item.watchedEpisodes && item.totalEpisodes) {
+                <div class="media-card__progress">
+                  <div class="progress-bar progress-bar--sm">
+                    <div class="progress-bar__fill" [style.width.%]="getProgress(item)"></div>
+                  </div>
+                  <span class="progress-label">{{ item.watchedEpisodes }}/{{ item.totalEpisodes }} ep</span>
+                </div>
+              }
+
+              <span class="status-badge status-badge--{{ item.status }}">
+                {{ getStatusLabel(item.status) }}
+              </span>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+  </div>
+</main>
